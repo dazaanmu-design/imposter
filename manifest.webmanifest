@@ -1,0 +1,17 @@
+{
+  "name": "Imposter Arena - Mr White Edition",
+  "short_name": "Imposter",
+  "description": "Party game imposter dengan 1000+ kata, anti-repeat, dan role Mr White.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#070b16",
+  "theme_color": "#0b1020",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

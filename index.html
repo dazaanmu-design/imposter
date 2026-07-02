@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Imposter Arena - Mr White Edition</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="aurora aurora-one"></div>
+  <div class="aurora aurora-two"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true">?</div>
+      <div class="brand-copy">
+        <p class="eyebrow">Party Game</p>
+        <h1>Imposter Arena</h1>
+      </div>
+      <button id="installBtn" class="ghost-btn hidden" type="button">Install App</button>
+    </header>
+
+    <main>
+      <section id="setupScreen" class="screen active">
+        <div class="hero-grid">
+          <article class="hero-card">
+            <div class="badge">Mr White Edition</div>
+            <h2>Temukan siapa yang pura-pura tahu.</h2>
+            <p>Semua Crewmate mendapat kata rahasia yang sama. Imposter mendapat kata berbeda dalam kategori yang sama. Mr White tidak mendapat clue apa pun dan harus menebak lewat obrolan.</p>
+            <div class="mini-stats" aria-label="fitur game">
+              <span><strong id="wordBankCount">1000+</strong><small>Kata anti-repeat</small></span>
+              <span><strong>3</strong><small>Role game</small></span>
+              <span><strong>PWA</strong><small>Bisa install</small></span>
+            </div>
+          </article>
+
+          <aside class="rule-card">
+            <h3>Role</h3>
+            <div class="role-guide"><span class="dot crew"></span><div><strong>Crewmate</strong><small>Mendapat kata rahasia.</small></div></div>
+            <div class="role-guide"><span class="dot imposter"></span><div><strong>Imposter</strong><small>Mendapat kata berbeda, bukan clue kategori.</small></div></div>
+            <div class="role-guide"><span class="dot white"></span><div><strong>Mr White</strong><small>Tidak mendapat kata, kategori, atau clue apa pun. Bila ter-vote, dia boleh menebak kata Crewmate.</small></div></div>
+          </aside>
+        </div>
+
+        <form id="setupForm" class="panel setup-panel">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow dark">Setup ronde</p>
+              <h2>Siapkan pemain</h2>
+            </div>
+            <button id="resetUsedWordsBtn" class="mini-btn" type="button">Reset kata terpakai</button>
+          </div>
+
+          <div class="field player-field">
+            <div class="field-heading-row">
+              <div>
+                <span>Nama pemain</span>
+                <small>Format kartu seperti party game: tambah nama satu per satu, lalu bisa hapus/urutkan dengan mudah.</small>
+              </div>
+              <button id="addPlayerBtn" class="mini-btn" type="button">+ Tambah</button>
+            </div>
+            <div id="playerEditor" class="player-editor" aria-label="Daftar pemain"></div>
+            <input id="playersInput" type="hidden" required />
+          </div>
+
+          <div class="grid three">
+            <label class="field">
+              <span>Jumlah Imposter</span>
+              <input id="imposterCount" type="number" min="0" max="5" value="1" required />
+            </label>
+            <label class="field">
+              <span>Jumlah Mr White</span>
+              <input id="mrWhiteCount" type="number" min="0" max="3" value="1" required />
+            </label>
+            <label class="field">
+              <span>Timer Diskusi</span>
+              <select id="timerMinutes">
+                <option value="0">Tanpa timer</option>
+                <option value="2">2 menit</option>
+                <option value="3" selected>3 menit</option>
+                <option value="5">5 menit</option>
+                <option value="8">8 menit</option>
+                <option value="10">10 menit</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid two">
+            <label class="field">
+              <span>Kategori kata</span>
+              <select id="categorySelect"></select>
+              <small id="categoryInfo">Pilih kategori untuk ronde ini.</small>
+            </label>
+            <div class="role-mechanic-card">
+              <strong>Mode kata Undercover</strong>
+              <p>Crewmate mendapat kata utama. Imposter mendapat kata berbeda dari kategori yang sama. Mr White tidak mendapat clue apa pun.</p>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <input id="safeReveal" type="checkbox" checked />
+            <span>
+              <strong>Safe Reveal</strong>
+              <small>Kartu otomatis terkunci saat lanjut ke pemain berikutnya.</small>
+            </span>
+          </div>
+
+          <div class="actions">
+            <button class="primary-btn" type="submit">Mulai Game</button>
+            <button id="sampleBtn" class="secondary-btn" type="button">Isi Contoh Pemain</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="revealScreen" class="screen">
+        <div class="panel reveal-panel">
+          <div class="progress-shell"><div id="revealBar" class="progress-bar"></div></div>
+          <p class="eyebrow dark">Buka kartu rahasia</p>
+          <h2 id="currentPlayerName">Pemain</h2>
+          <p class="muted">Berikan HP ke pemain ini. Pemain lain jangan melihat layar.</p>
+
+          <div id="secretCard" class="secret-card locked">
+            <div class="lock-content">
+              <span class="lock-icon">🔒</span>
+              <p>Tap tombol di bawah untuk membuka role.</p>
+            </div>
+            <div class="role-content hidden">
+              <p id="roleLabel" class="role-label">ROLE</p>
+              <h3 id="secretWord">Kata</h3>
+              <p id="roleHint">Jangan beri tahu siapa pun.</p>
+            </div>
+          </div>
+
+          <div class="actions stack-mobile center-actions">
+            <button id="revealBtn" class="primary-btn" type="button">Lihat Role Saya</button>
+            <button id="nextPlayerBtn" class="secondary-btn hidden" type="button">Sembunyikan & Lanjut</button>
+          </div>
+          <p id="revealProgress" class="center muted"></p>
+        </div>
+      </section>
+
+      <section id="playScreen" class="screen">
+        <div class="panel game-panel">
+          <div class="round-header">
+            <div>
+              <p class="eyebrow dark">Ronde aktif</p>
+              <h2>Diskusi dimulai</h2>
+              <p class="muted no-margin">Berikan clue tipis, jangan terlalu jelas. Setelah diskusi, pilih pemain paling mencurigakan.</p>
+            </div>
+            <div id="timerBox" class="timer-box">03:00</div>
+          </div>
+
+          <div class="rules-grid">
+            <article>
+              <span>1</span>
+              <strong>Crewmate</strong>
+              <p>Beri clue yang nyambung dengan kata, tapi jangan membocorkan terlalu jelas.</p>
+            </article>
+            <article>
+              <span>2</span>
+              <strong>Imposter</strong>
+              <p>Kamu punya kata berbeda. Beri clue samar agar tidak terlihat berbeda dari mayoritas.</p>
+            </article>
+            <article>
+              <span>3</span>
+              <strong>Mr White</strong>
+              <p>Kamu tidak punya kata, kategori, atau clue. Kalau ter-vote, tebak kata Crewmate untuk menang.</p>
+            </article>
+          </div>
+
+          <div class="actions stack-mobile">
+            <button id="startTimerBtn" class="primary-btn" type="button">Start / Pause Timer</button>
+            <button id="resetTimerBtn" class="secondary-btn" type="button">Reset Timer</button>
+          </div>
+
+          <div class="vote-card">
+            <div class="section-title small-gap">
+              <div>
+                <h3>Voting</h3>
+                <p class="muted">Setiap pemain pilih satu nama. Bisa skip kalau belum yakin.</p>
+              </div>
+              <button id="randomSuspectBtn" class="mini-btn" type="button">Random suspect</button>
+            </div>
+            <div class="vote-flow">
+              <div class="vote-step-header">
+                <div>
+                  <small>Giliran vote</small>
+                  <strong id="currentVoterName">Pemain</strong>
+                </div>
+                <span id="voteProgressText">1/1</span>
+              </div>
+              <div id="candidateGrid" class="candidate-grid"></div>
+              <div class="vote-nav actions stack-mobile">
+                <button id="prevVoteBtn" class="secondary-btn" type="button">Kembali</button>
+                <button id="finishVoteBtn" class="primary-btn" type="button">Hitung Vote</button>
+              </div>
+              <div id="liveVoteTally" class="live-tally"></div>
+            </div>
+            <div id="voteResult" class="result-box hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="resultScreen" class="screen">
+        <div class="panel result-panel">
+          <p class="eyebrow dark">Hasil ronde</p>
+          <h2 id="finalTitle">Ronde selesai</h2>
+          <div id="finalSummary" class="final-summary"></div>
+          <div id="roleList" class="role-list"></div>
+          <div class="actions stack-mobile">
+            <button id="newRoundBtn" class="primary-btn" type="button">Ronde Baru, Pemain Sama</button>
+            <button id="backSetupBtn" class="secondary-btn" type="button">Ubah Setup</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="words.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
